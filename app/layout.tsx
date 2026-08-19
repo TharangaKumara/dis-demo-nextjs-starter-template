@@ -22,9 +22,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DIS Next.js Starter",
+  title: "DIS Control Console",
   description:
-    "A secure Next.js starter for applications built on Sri Lanka's Digital Integration Sandbox.",
+    "A read-only operations console for Sri Lanka's Digital Integration Sandbox.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

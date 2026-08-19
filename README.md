@@ -1,7 +1,8 @@
-# DIS Next.js Starter Template
+# DIS Control Console
 
-A minimal Next.js foundation for applications that connect to GovTech Sri
-Lanka's Digital Integration Sandbox (DIS).
+A seed-backed operations console for GovTech Sri Lanka's Digital Integration
+Sandbox (DIS). The home page provides an overview of the identity, birth
+registration, and payment records supplied in `openAPI/seed-data/`.
 
 The starter provides the secure plumbing without prescribing a service or
 user journey:
@@ -11,7 +12,8 @@ user journey:
 - a reusable client-side request hook
 - empty folders for API routes, typed clients, OpenAPI specifications, and
   sandbox seed data
-- a neutral landing page ready to replace
+- a responsive read-only console with search and domain views
+- a server-only seed loader that reads CSV records and OpenAPI metadata
 
 ## Getting started
 
@@ -26,6 +28,16 @@ Open [http://localhost:3000](http://localhost:3000).
 Set `DIS_CLIENT_ID` and `DIS_API_KEY` in `.env.local` from your DIS
 application. Do not prefix these variables with `NEXT_PUBLIC_` and never send
 them to browser code.
+
+## Console behavior
+
+The dashboard is intentionally read-only. It renders local seed data on the
+server and sends only the display records needed by the browser. Organization
+client secrets are removed before serialization. The OpenAPI files supply the
+service titles, versions, and operation summaries shown in the interface.
+
+Live DIS operations can be added behind Route Handlers following the existing
+server-only gateway pattern; the seed console does not make network requests.
 
 ## Structure
 

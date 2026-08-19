@@ -1,6 +1,9 @@
 # DIS Next.js Starter — Design
 
-This repository is a blank application scaffold for GovTech Sri Lanka's Digital Integration Sandbox (DIS). It provides a secure connection pattern and deliberately contains no service-specific journey or API implementation.
+This repository contains a read-only, seed-backed operations console for
+GovTech Sri Lanka's Digital Integration Sandbox (DIS). It demonstrates the
+identity, birth registration, and payment data journeys without making live
+upstream requests.
 
 ## Architecture
 
@@ -107,6 +110,13 @@ Create one server-only module per API or bounded domain in `lib/api-clients/`. D
 ### Add a Route Handler
 
 Create a `route.ts` under `app/api/<resource>/`. Parse and validate the incoming request, call the client, then wrap the operation with `handleRoute`.
+
+### Seed-backed console
+
+`lib/seed-dashboard.ts` reads the CSV files under `openAPI/seed-data/` and
+extracts service metadata from the OpenAPI YAML files. `app/page.tsx` loads
+that server-only snapshot and passes it to the interactive dashboard. Secrets
+and credential-like fields are removed before data crosses into the browser.
 
 ### Add a user journey
 

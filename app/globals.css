@@ -35,15 +35,15 @@ body {
 
 .font-display {
   font-family: var(--font-fraunces), ui-serif, Georgia, serif;
-}
-
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-:focus-visible {
+  --navy: #142b35;
+  --navy-soft: #24444e;
+  --coral: #ed694a;
+  --mint: #53b69a;
+  --cream: #f5f3ed;
+  --white: #fffefa;
+  --line: #dcded7;
+  --muted: #718084;
+  --yellow: #e4b64d;
   outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
