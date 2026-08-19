@@ -1,9 +1,8 @@
 # DIS Next.js Starter — Design
 
-This repository contains a read-only, seed-backed operations console for
-GovTech Sri Lanka's Digital Integration Sandbox (DIS). It demonstrates the
-identity, birth registration, and payment data journeys without making live
-upstream requests.
+This repository is a Digital Birth Register on GovTech Sri Lanka's Digital
+Integration Sandbox (DIS). It uses the Birth Registration and Payment Sandbox
+OpenAPI documents, plus seed data for identity lookup and bank settlement.
 
 ## Architecture
 
@@ -12,11 +11,11 @@ Browser
   → Next.js Route Handler        app/api/*
       → typed API client         lib/api-clients/*
           → disFetch             lib/dis-gateway.ts
-              → DIS gateway
+              → DIS gateway  (or seed mock on failure / missing operation)
                   → subscribed API sandbox
 ```
 
-The application uses a backend-for-frontend (BFF). Browser components call same-origin endpoints in `app/api/`; those server-side handlers call the DIS gateway.
+The application uses a backend-for-frontend (BFF). Browser components call same-origin endpoints in `app/api/`; those server-side handlers call the DIS gateway or a seed-backed mock.
 
 ### Responsibilities
 
@@ -25,6 +24,7 @@ The application uses a backend-for-frontend (BFF). Browser components call same-
 - **API clients** define request and response types and map each operation to the path described by its OpenAPI specification.
 - **`disFetch`** adds DIS authentication headers, serializes JSON bodies, builds query strings, applies a timeout, and normalizes upstream failures.
 - **`handleRoute`** converts gateway errors to a consistent JSON response.
+- **`seed-store`** loads `openAPI/seed-data/` CSVs and implements mock operations when the gateway is down or the spec has no matching path.
 
 ## Request flow
 
@@ -34,17 +34,31 @@ sequenceDiagram
     participant Browser
     participant BFF as Next.js Route Handler
     participant Gateway as DIS Gateway
-    participant API as Subscribed API
+    participant Mock as Seed store
 
-    User->>Browser: Submit action
+    User->>Browser: Submit birth or payment action
     Browser->>BFF: Same-origin request
-    BFF->>Gateway: Authenticated API request
-    Gateway->>API: Forward request
-    API-->>Gateway: API response
-    Gateway-->>BFF: Status and payload
+    alt Documented DIS operation
+        BFF->>Gateway: Authenticated API request
+        Gateway-->>BFF: Status and payload
+    else Missing operation or gateway error
+        BFF->>Mock: Complete the same response shape
+        Mock-->>BFF: Seed-backed payload
+    end
     BFF-->>Browser: Application response
     Browser-->>User: Render outcome
 ```
+
+## Documented vs mocked steps
+
+| Step | Source |
+| --- | --- |
+| Parent NIC lookup | Mock from `nic_records.csv` (live DRP OAuth not used) |
+| Submit birth notification | `openAPI/ministry-of-health-interoperability-api-birth-registration.yaml` |
+| Sync registered birth | Same birth-registration spec |
+| Initiate payment | `openAPI/payment-sandbox-api.yaml` |
+| Bank checkout / capture | Mock (not in the payment spec) |
+| Payment webhook | Mock receiver for required `notify_url` |
 
 ## Security boundary
 
@@ -68,13 +82,14 @@ Rules for applications built from this template:
 The gateway base URL is configured once:
 
 ```text
-DIS_GATEWAY_BASE_URL=https://gateway.dev.digieconcenter.gov.lk
+DIS_GATEWAY_BASE_URL=https://gateway.stg.devportal.gov.lk
 ```
 
-Each client composes its base URL from the API context and version:
+Each client composes its base URL from the API context and version in the OpenAPI `servers` URL:
 
 ```text
-{DIS_GATEWAY_BASE_URL}/{api-context}/{version}
+{DIS_GATEWAY_BASE_URL}/birth-registration/v1.0.0
+{DIS_GATEWAY_BASE_URL}/payments/v1.0.0
 ```
 
 Paths, methods, parameters, and payloads must come from the downloaded OpenAPI document. Do not infer request shapes from catalogue descriptions.
@@ -100,32 +115,6 @@ Paths, methods, parameters, and payloads must come from the downloaded OpenAPI d
 
 Unexpected server failures become `500` without exposing stack traces.
 Applications can extend this model with input validation errors before calling the API client.
-
-## Extension points
-
-### Add an API client
-
-Create one server-only module per API or bounded domain in `lib/api-clients/`. Define types from the OpenAPI specification and use `disFetch` for transport.
-
-### Add a Route Handler
-
-Create a `route.ts` under `app/api/<resource>/`. Parse and validate the incoming request, call the client, then wrap the operation with `handleRoute`.
-
-### Seed-backed console
-
-`lib/seed-dashboard.ts` reads the CSV files under `openAPI/seed-data/` and
-extracts service metadata from the OpenAPI YAML files. `app/page.tsx` loads
-that server-only snapshot and passes it to the interactive dashboard. Secrets
-and credential-like fields are removed before data crosses into the browser.
-
-### Add a user journey
-
-Add pages and layouts under `app/` according to the service's needs. The starter does not impose a wizard, state container, or navigation model.
-
-### Add specifications and test data
-
-Store downloaded specifications in `openAPI/`. If the sandbox API supports seed loading, use one subfolder per API context under `openAPI/seed-data/`.
-Never store production data or live credentials there.
 
 ## Production considerations
 

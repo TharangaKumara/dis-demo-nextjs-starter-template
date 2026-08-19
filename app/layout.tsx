@@ -22,9 +22,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DIS Control Console",
+  title: "Digital Birth Register",
   description:
-    "A read-only operations console for Sri Lanka's Digital Integration Sandbox.",
+    "Register a birth through DIS sandbox APIs and pay the certificate fee to the bank.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
