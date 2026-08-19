@@ -1,0 +1,194 @@
+openapi: 3.0.3
+info:
+  title: Payment Sandbox API
+  description: API for initiating mocked payment sessions in the sandbox environment.
+  version: 1.0.0
+servers:
+- url: https://gateway.stg.devportal.gov.lk/payments/v1.0.0
+security:
+- DISApiKeyAuth: []
+paths:
+  /api/sandbox/initiate:
+    post:
+      summary: Initiate a Payment Session
+      description: Creates a new mocked payment transaction. Validates the merchant
+        ID and generates a checkout redirect URL.
+      operationId: initiatePayment
+      parameters: []
+      requestBody:
+        description: Payload containing transaction details and merchant information.
+        content:
+          application/json:
+            schema:
+              required:
+              - amount
+              - currency
+              - merchant_id
+              - metadata
+              - notify_url
+              - return_url
+              type: object
+              properties:
+                merchant_id:
+                  type: string
+                  description: The unique identifier of the merchant. Must exist in
+                    the merchants table.
+                  example: merch_5f8a9d2c
+                amount:
+                  type: number
+                  description: The payment amount. Must be a positive number greater
+                    than 0.
+                  format: float
+                  example: 150.5
+                currency:
+                  maxLength: 3
+                  minLength: 3
+                  type: string
+                  description: "A 3-letter currency code (e.g., USD, EUR, GBP)."
+                  example: USD
+                notify_url:
+                  type: string
+                  description: The webhook URL where payment completion events will
+                    be sent.
+                  format: uri
+                  example: https://your-app.com/api/webhooks/payment
+                return_url:
+                  type: string
+                  description: The URL where the user will be redirected after completing
+                    the checkout.
+                  format: uri
+                  example: https://your-app.com/checkout/complete
+                metadata:
+                  required:
+                  - email
+                  - first_name
+                  - last_name
+                  type: object
+                  properties:
+                    first_name:
+                      type: string
+                      example: Jane
+                    last_name:
+                      type: string
+                      example: Doe
+                    email:
+                      type: string
+                      format: email
+                      example: jane.doe@example.com
+                  description: Customer metadata associated with the transaction.
+        required: true
+      responses:
+        "200":
+          description: Payment session created successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Payment session created.
+                  data:
+                    type: object
+                    properties:
+                      transaction_id:
+                        type: string
+                        description: The generated unique transaction identifier.
+                        example: txn_abc123def456ghi789
+                      redirect_url:
+                        type: string
+                        description: The URL to redirect the user to for completing
+                          the payment.
+                        format: uri
+                        example: http://localhost:3000/api/sandbox/checkout/txn_abc123def456ghi789
+        "400":
+          description: "Bad Request. Indicates missing fields, invalid formatting,\
+            \ or an unknown merchant ID."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  code:
+                    type: integer
+                    example: 400
+                  message:
+                    type: string
+                    example: "Invalid 'merchant_id': Merchant does not exist."
+        "401":
+          description: Unauthorized. Authentication is required and has failed or
+            has not yet been provided.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  details:
+                    type: string
+                    example: Missing or invalid authentication token.
+        "403":
+          description: Forbidden. The client does not have access rights to the content.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Forbidden
+                  details:
+                    type: string
+                    example: Insufficient permissions to perform this action.
+        "404":
+          description: Not Found. The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Not Found
+                  details:
+                    type: string
+                    example: The requested endpoint or resource does not exist.
+        "500":
+          description: Internal Server Error.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal Server Error
+                  details:
+                    type: string
+                    example: An unexpected error occurred.
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+components:
+  parameters:
+    X-DIS-CLIENT-ID:
+      name: X-DIS-CLIENT-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        default: cid_d6ddb2c5-9357-43d0-ad6d-6daa67273907
+      example: cid_d6ddb2c5-9357-43d0-ad6d-6daa67273907
+  securitySchemes:
+    DISApiKeyAuth:
+      type: apiKey
+      description: Application client secret
+      name: X-DIS-API-KEY
+      in: header

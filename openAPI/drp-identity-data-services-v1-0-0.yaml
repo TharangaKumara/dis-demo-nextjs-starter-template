@@ -1,0 +1,739 @@
+openapi: 3.0.3
+info:
+  title: DRP Identity Data Services (V1.0.0)
+  description: |-
+    Manages OAuth tokens, user agreements, and subscription details for identity data access.
+    Provides foundational services for secure identity data integration.
+  version: 1.0.0
+servers:
+- url: https://gateway.stg.devportal.gov.lk/drp-identity-data-services-v1-0-0/v1.0.0
+security:
+- DISApiKeyAuth: []
+tags:
+- name: Authentication
+  description: Generate and refresh access tokens used to authenticate subsequent
+    API requests.
+- name: Organization & Subscription
+  description: Retrieve the authenticated organization's Agreement IDs and Subscription
+    IDs.
+- name: Identity Data
+  description: Retrieve National Identity Card (NIC) data using an active subscription.
+paths:
+  /public/oauth/org/token:
+    post:
+      tags:
+      - Authentication
+      summary: Generate the access token
+      description: Generates an access token for authenticating subsequent API requests.
+      operationId: generateAccessToken
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenRequest"
+            example:
+              username: egnadmin
+              password: Drp@321#
+              clientId: ORG00760
+              clientSecret: kK4CcXrYfdeGLw6wjYaMuVW4eINczT
+        required: true
+      responses:
+        "200":
+          description: Successful request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenSuccessResponse"
+              example:
+                requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+                timestamp: 2026-08-10T10:30:00Z
+                status: SUCCESS
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6IkRSIFAifQ.s6A5vB
+                  expiresIn: "1800"
+                  tokenType: Bearer
+                  refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJjNTFlNGVkNS03MDk1LTRhZGMtOGViMi03NWY2N2M4Njk1ZGMifQ.eyJleHAiOjE3MTEzNDY4MTYsImlhdCI6MTcxMTM0NTAxNiwianRpIjoiNDUxZWE3ZGYtOTZmMS00N2U1LWJmOGUtMzMxMWQ3M2FhOWY1IiwiaXNzIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwiYXVkIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwic3ViIjoiYTMwNWZhMTYtMTkyOS00MmY5LWFkMjMtYmMyN2E5NWNkM2Y1IiwidHlwIjoiUmVmcmVzaCIsImF6cCI6ImRycC1hZG1pbi1hcGlzIiwic2Vzc2lvbl9zdGF0ZSI6ImI1ZGY4NzRkLWZlOGUtNDk4Yi1hY2I3LWY4NDU4YzZkMTdjMCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiLyoiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJkZWZhdWx0LXJvbGVzLWRycCJdfSwicmVzb3V3Y2VfYWNjZXNzIjp7ImRycC1hZG1pbi1hcGlzIjp7InJvbGVzIjpbIk9yZyBBZG1pbiJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiYjVkZjg3NGQtZmU4ZS00OThiLWFjYjctZjg0NThjNmQxN2MwIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiI0NDYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJyYW5tYWxwZXJlcmEiLCJnaXZlbl9uYW1lIjoiNDQ2IiwiZW1haWwiOiJkbWFsc2hhQGxrLm9uc3lzdGVjaG5vbG9naWVzLmNvbSJ9.5lHcpT0VY2ZywknA2BXJ30Oo3lhzQigGsaxN8WwU_pQ
+                  refreshExpiresIn: "9000"
+                  userId: 1001
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+  /public/oauth/refreshtoken:
+    post:
+      tags:
+      - Authentication
+      summary: Refresh token
+      description: "Generates a new access token using a previously issued refresh\
+        \ token. Used when the access token expires; this is a conditional endpoint,\
+        \ not a mandatory step in the request sequence."
+      operationId: refreshAccessToken
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+            example:
+              refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJjNTFlNGVkNS03MDk1LTRhZGMtOGViMi03NWY2N2M4Njk1ZGMifQ.eyJleHAiOjE3MTEzNDY4MTYsImlhdCI6MTcxMTM0NTAxNiwianRpIjoiNDUxZWE3ZGYtOTZmMS00N2U1LWJmOGUtMzMxMWQ3M2FhOWY1IiwiaXNzIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwiYXVkIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwic3ViIjoiYTMwNWZhMTYtMTkyOS00MmY5LWFkMjMtYmMyN2E5NWNkM2Y1IiwidHlwIjoiUmVmcmVzaCIsImF6cCI6ImRycC1hZG1pbi1hcGlzIiwic2Vzc2lvbl9zdGF0ZSI6ImI1ZGY4NzRkLWZlOGUtNDk4Yi1hY2I3LWY4NDU4YzZkMTdjMCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiLyoiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJkZWZhdWx0LXJvbGVzLWRycCJdfSwicmVzb3V3Y2VfYWNjZXNzIjp7ImRycC1hZG1pbi1hcGlzIjp7InJvbGVzIjpbIk9yZyBBZG1pbiJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiYjVkZjg3NGQtZmU4ZS00OThiLWFjYjctZjg0NThjNmQxN2MwIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiI0NDYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJyYW5tYWxwZXJlcmEiLCJnaXZlbl9uYW1lIjoiNDQ2IiwiZW1haWwiOiJkbWFsc2hhQGxrLm9uc3lzdGVjaG5vbG9naWVzLmNvbSJ9.5lHcpT0VY2ZywknA2BXJ30Oo3lhzQigGsaxN8WwU_pQ
+        required: true
+      responses:
+        "200":
+          description: Successful request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefreshTokenSuccessResponse"
+              example:
+                requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+                timestamp: 2026-08-10T10:32:00Z
+                status: SUCCESS
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6IkRSIFAifQ.z9B8xY
+                  expiresIn: "1800"
+                  tokenType: Bearer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+  /adminservice/org/agreements/user:
+    get:
+      tags:
+      - Organization & Subscription
+      summary: Get Agreement IDs for user
+      description: "Retrieves the active Agreement IDs associated with the authenticated\
+        \ organization/user, using the authenticated user's Access Token to identify\
+        \ the organization."
+      operationId: getAgreementIdsForUser
+      parameters: []
+      responses:
+        "200":
+          description: Successful request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgreementsSuccessResponse"
+              example:
+                requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+                timestamp: 2026-08-10T10:34:00Z
+                status: SUCCESS
+                data:
+                  agreements:
+                  - agreementId: 123
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+  /adminservice/org/subscription/agreement/{agreement_ID}:
+    get:
+      tags:
+      - Organization & Subscription
+      summary: Get Subscription IDs by agreement
+      description: "Retrieves Subscription IDs associated with a specified Agreement\
+        \ ID. Replace {agreement_ID} with the actual Agreement ID returned by the\
+        \ Get Agreement IDs for User endpoint."
+      operationId: getSubscriptionIdsByAgreement
+      parameters:
+      - name: agreement_ID
+        in: path
+        description: Agreement identifier.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+          example: 123
+      responses:
+        "200":
+          description: Successful request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionsSuccessResponse"
+              example:
+                requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+                timestamp: 2026-08-10T10:36:00Z
+                status: SUCCESS
+                data:
+                  subscriptions:
+                  - subscriptionId: 384
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+  /request-handlerservice/org/request:
+    post:
+      tags:
+      - Identity Data
+      summary: Retrieve NIC data
+      description: "Retrieves National Identity Card (NIC) information for a given\
+        \ NIC number using an active subscription. Requires a valid subscriptionId\
+        \ obtained from the Get Subscription IDs by Agreement endpoint, and consent\
+        \ must be true before retrieving NIC data."
+      operationId: retrieveNicData
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NicDataRequest"
+            example:
+              subscriptionId: 384
+              keys:
+                nic: 736604450V
+              consent: true
+        required: true
+      responses:
+        "200":
+          description: Successful request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NicDataSuccessResponse"
+              example:
+                requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+                timestamp: 2026-08-10T10:38:00Z
+                status: SUCCESS
+                data:
+                  frontImage: null
+                  photoImage: null
+                  backImage: null
+                  imageRecordAvailable: null
+                  contactPhoneNo: ""
+                  gender: ""
+                  issueDate: ""
+                  previousIDCardNo: ""
+                  latestIDCardNo: ""
+                  prePrintedNumber: ""
+                  nicStatus: ""
+                  dateOfBirth: ""
+                  idCardNumber: 736604450V
+                  professionSinhala: ""
+                  professionEnglish: ""
+                  professionTamil: ""
+                  fullNameEnglish: ""
+                  fullNameTamil: ""
+                  fullNameSinhala: අත්තනායකමුදියන්ලේලාලේසනත්ුනලේකර
+                  placeOfBirthSinhala: හපුතලේ
+                  placeOfBirthTamil: ஹ் ப ுதளை
+                  placeOfBirthEnglish: HAPUTHALE
+                  otherNamesSinhala: ""
+                  otherNamesTamil: ""
+                  otherNamesEnglish: ""
+                  addressLine1English: "PALAHITHTHAGODA,"
+                  addressLine2English: BORALANDA.
+                  addressLine3English: ""
+                  addressLine4English: ""
+                  addressLine1Sinhala: "පලාහිත්තාලාඩ,"
+                  addressLine2Sinhala: ලාරලන්ද.
+                  addressLine3Sinhala: ""
+                  addressLine4Sinhala: ""
+                  addressLine1Tamil: " ஹித் நதொபநகொட,"
+                  addressLine2Tamil: நபொர ் த.
+                  addressLine3Tamil: ""
+                  addressLine4Tamil: ""
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+components:
+  schemas:
+    ApiResponseEnvelope:
+      required:
+      - requestId
+      - status
+      - timestamp
+      type: object
+      properties:
+        requestId:
+          type: string
+          description: Unique identifier for correlating this response with gateway
+            and backend logs.
+          format: uuid
+          example: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+        timestamp:
+          type: string
+          description: UTC timestamp when the response was generated.
+          format: date-time
+          example: 2026-08-10T10:30:00Z
+        status:
+          type: string
+          example: SUCCESS
+          enum:
+          - SUCCESS
+    TokenRequest:
+      required:
+      - clientId
+      - clientSecret
+      - password
+      - username
+      type: object
+      properties:
+        username:
+          type: string
+          description: Authentication username.
+          example: egnadmin
+        password:
+          type: string
+          description: Authentication password.
+          example: Drp@321#
+        clientId:
+          type: string
+          description: Organization client ID.
+          example: ORG00760
+        clientSecret:
+          type: string
+          description: Organization client secret.
+          example: kK4CcXrYfdeGLw6wjYaMuVW4eINczT
+    TokenData:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: The token used for authentication with a certain expiration
+            time (expiresIn).
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6IkRSIFAifQ.s6A5vB
+        expiresIn:
+          type: string
+          description: Token validity in seconds.
+          example: "1800"
+        tokenType:
+          type: string
+          description: "Indicates the type of token, in this case a Bearer token."
+          example: Bearer
+        refreshToken:
+          type: string
+          description: Token used to obtain a new access token via the Refresh Token
+            endpoint.
+          example: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJjNTFlNGVkNS03MDk1LTRhZGMtOGViMi03NWY2N2M4Njk1ZGMifQ.eyJleHAiOjE3MTEzNDY4MTYsImlhdCI6MTcxMTM0NTAxNiwianRpIjoiNDUxZWE3ZGYtOTZmMS00N2U1LWJmOGUtMzMxMWQ3M2FhOWY1IiwiaXNzIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwiYXVkIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwic3ViIjoiYTMwNWZhMTYtMTkyOS00MmY5LWFkMjMtYmMyN2E5NWNkM3Y1IiwidHlwIjoiUmVmcmVzaCIsImF6cCI6ImRycC1hZG1pbi1hcGlzIiwic2Vzc2lvbl9zdGF0ZSI6ImI1ZGY4NzRkLWZlOGUtNDk4Yi1hY2I3LWY4NDU4YzZkMTdjMCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiLyoiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJkZWZhdWx0LXJvbGVzLWRycCJdfSwicmVzb3V3Y2VfYWNjZXNzIjp7ImRycC1hZG1pbi1hcGlzIjp7InJvbGVzIjpbIk9yZyBBZG1pbiJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiYjVkZjg3NGQtZmU4ZS00OThiLWFjYjctZjg0NThjNmQxN2MwIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiI0NDYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJyYW5tYWxwZXJlcmEiLCJnaXZlbl9uYW1lIjoiNDQ2IiwiZW1haWwiOiJkbWFsc2hhQGxrLm9uc3lzdGVjaG5vbG9naWVzLmNvbSJ9.5lHcpT0VY2ZywknA2BXJ30Oo3lhzQigGsaxN8WwU_pQ
+        refreshExpiresIn:
+          type: string
+          description: Refresh token validity in seconds.
+          example: "9000"
+        userId:
+          type: integer
+          description: Authenticated user identifier.
+          example: 1001
+    TokenSuccessResponse:
+      allOf:
+      - $ref: "#/components/schemas/ApiResponseEnvelope"
+      - required:
+        - data
+        type: object
+        properties:
+          data:
+            $ref: "#/components/schemas/TokenData"
+    RefreshTokenRequest:
+      required:
+      - refreshToken
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          description: Previously issued refresh token.
+          example: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJjNTFlNGVkNS03MDk1LTRhZGMtOGViMi03NWY2N2M4Njk1ZGMifQ.eyJleHAiOjE3MTEzNDY4MTYsImlhdCI6MTcxMTM0NTAxNiwianRpIjoiNDUxZWE3ZGYtOTZmMS00N2U1LWJmOGUtMzMxMWQ3M2FhOWY1IiwiaXNzIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwiYXVkIjoiaHR0cHM6Ly8xMC4xLjEuMTM6ODQ0My9yZWFsbXMvZHJwIiwic3ViIjoiYTMwNWZhMTYtMTkyOS00MmY5LWFkMjMtYmMyN2E5NWNkM3Y1IiwidHlwIjoiUmVmcmVzaCIsImF6cCI6ImRycC1hZG1pbi1hcGlzIiwic2Vzc2lvbl9zdGF0ZSI6ImI1ZGY4NzRkLWZlOGUtNDk4Yi1hY2I3LWY4NDU4YzZkMTdjMCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiLyoiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJkZWZhdWx0LXJvbGVzLWRycCJdfSwicmVzb3V3Y2VfYWNjZXNzIjp7ImRycC1hZG1pbi1hcGlzIjp7InJvbGVzIjpbIk9yZyBBZG1pbiJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiYjVkZjg3NGQtZmU4ZS00OThiLWFjYjctZjg0NThjNmQxN2MwIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiI0NDYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJyYW5tYWxwZXJlcmEiLCJnaXZlbl9uYW1lIjoiNDQ2IiwiZW1haWwiOiJkbWFsc2hhQGxrLm9uc3lzdGVjaG5vbG9naWVzLmNvbSJ9.5lHcpT0VY2ZywknA2BXJ30Oo3lhzQigGsaxN8WwU_pQ
+    RefreshTokenData:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: The token used for authentication with a certain expiration
+            time (expiresIn).
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6IkRSIFAifQ.z9B8xY
+        expiresIn:
+          type: string
+          description: Token validity in seconds.
+          example: "1800"
+        tokenType:
+          type: string
+          description: "Indicates the type of token, in this case a Bearer token."
+          example: Bearer
+    RefreshTokenSuccessResponse:
+      allOf:
+      - $ref: "#/components/schemas/ApiResponseEnvelope"
+      - required:
+        - data
+        type: object
+        properties:
+          data:
+            $ref: "#/components/schemas/RefreshTokenData"
+    AgreementsData:
+      type: object
+      properties:
+        agreements:
+          type: array
+          items:
+            type: object
+            properties:
+              agreementId:
+                type: integer
+                description: The ID of the agreement associated with the organization.
+                example: 123
+    AgreementsSuccessResponse:
+      allOf:
+      - $ref: "#/components/schemas/ApiResponseEnvelope"
+      - required:
+        - data
+        type: object
+        properties:
+          data:
+            $ref: "#/components/schemas/AgreementsData"
+    SubscriptionsData:
+      type: object
+      properties:
+        subscriptions:
+          type: array
+          items:
+            type: object
+            properties:
+              subscriptionId:
+                type: integer
+                description: The ID of the subscription associated with the agreement.
+                example: 384
+    SubscriptionsSuccessResponse:
+      allOf:
+      - $ref: "#/components/schemas/ApiResponseEnvelope"
+      - required:
+        - data
+        type: object
+        properties:
+          data:
+            $ref: "#/components/schemas/SubscriptionsData"
+    NicDataRequest:
+      required:
+      - consent
+      - keys
+      - subscriptionId
+      type: object
+      properties:
+        subscriptionId:
+          type: number
+          description: Active subscription ID obtained from the Get Subscription IDs
+            by Agreement endpoint.
+          example: 384
+        keys:
+          required:
+          - nic
+          type: object
+          properties:
+            nic:
+              type: string
+              description: NIC number to retrieve information for.
+              example: 736604450V
+        consent:
+          type: boolean
+          description: Must be true before NIC data is retrieved.
+          example: true
+    NicData:
+      type: object
+      properties:
+        frontImage:
+          type: string
+          description: Base64-encoded image string.
+          nullable: true
+          example: null
+        photoImage:
+          type: string
+          description: Base64-encoded image string.
+          nullable: true
+          example: null
+        backImage:
+          type: string
+          description: Base64-encoded image string.
+          nullable: true
+          example: null
+        imageRecordAvailable:
+          type: string
+          description: Documented sample value was null.
+          nullable: true
+          example: null
+        contactPhoneNo:
+          type: string
+          example: ""
+        gender:
+          type: string
+          example: ""
+        issueDate:
+          type: string
+          description: Date in DD/MM/YYYY format as documented in the source material.
+          example: ""
+        previousIDCardNo:
+          type: string
+          example: ""
+        latestIDCardNo:
+          type: string
+          example: ""
+        prePrintedNumber:
+          type: string
+          example: ""
+        nicStatus:
+          type: string
+          example: ""
+        dateOfBirth:
+          type: string
+          description: Date in DD/MM/YYYY format as documented in the source material.
+          example: ""
+        idCardNumber:
+          type: string
+          example: 736604450V
+        professionSinhala:
+          type: string
+          example: ""
+        professionEnglish:
+          type: string
+          example: ""
+        professionTamil:
+          type: string
+          example: ""
+        fullNameEnglish:
+          type: string
+          example: ""
+        fullNameTamil:
+          type: string
+          example: ""
+        fullNameSinhala:
+          type: string
+          example: අත්තනායකමුදියන්ලේලාලේසනත්ුනලේකර
+        placeOfBirthSinhala:
+          type: string
+          example: හපුතලේ
+        placeOfBirthTamil:
+          type: string
+          example: ஹ் ப ுதளை
+        placeOfBirthEnglish:
+          type: string
+          example: HAPUTHALE
+        otherNamesSinhala:
+          type: string
+          example: ""
+        otherNamesTamil:
+          type: string
+          example: ""
+        otherNamesEnglish:
+          type: string
+          example: ""
+        addressLine1English:
+          type: string
+          example: "PALAHITHTHAGODA,"
+        addressLine2English:
+          type: string
+          example: BORALANDA.
+        addressLine3English:
+          type: string
+          example: ""
+        addressLine4English:
+          type: string
+          example: ""
+        addressLine1Sinhala:
+          type: string
+          example: "පලාහිත්තාලාඩ,"
+        addressLine2Sinhala:
+          type: string
+          example: ලාරලන්ද.
+        addressLine3Sinhala:
+          type: string
+          example: ""
+        addressLine4Sinhala:
+          type: string
+          example: ""
+        addressLine1Tamil:
+          type: string
+          example: " ஹித் நதொபநகொட,"
+        addressLine2Tamil:
+          type: string
+          example: நபொர ் த.
+        addressLine3Tamil:
+          type: string
+          example: ""
+        addressLine4Tamil:
+          type: string
+          example: ""
+      description: No response properties are documented as required; all fields below
+        are as documented in the source material.
+    NicDataSuccessResponse:
+      allOf:
+      - $ref: "#/components/schemas/ApiResponseEnvelope"
+      - required:
+        - data
+        type: object
+        properties:
+          data:
+            $ref: "#/components/schemas/NicData"
+    ErrorResponse:
+      required:
+      - errors
+      - requestId
+      - timestamp
+      type: object
+      properties:
+        requestId:
+          type: string
+          description: Unique identifier for correlating this error with gateway and
+            backend logs.
+          format: uuid
+          example: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+        timestamp:
+          type: string
+          description: UTC timestamp when the error response was generated.
+          format: date-time
+          example: 2026-08-10T10:30:05Z
+        errors:
+          minItems: 1
+          type: array
+          description: "One or more error details describing the failure, as documented\
+            \ by DRP."
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+    ErrorDetail:
+      required:
+      - code
+      - message
+      type: object
+      properties:
+        code:
+          type: string
+          description: "DRP's own documented error code (e.g. AUTH-400, DRP-001, 401\
+            \ UNAUTHORIZED, 400 BAD_REQUEST)."
+          example: AUTH-400
+        message:
+          type: string
+          description: "Descriptive error text, as documented by DRP."
+          example: User authentication has failed! User account might be disabled.
+        value:
+          type: string
+          description: "Request UUID or record identifier that raised the backend\
+            \ service error, used to trace the logs associated with the request chain.\
+            \ Present only for certain error cases as documented by DRP (e.g. record-not-found\
+            \ and internal server errors)."
+          nullable: true
+          example: 672601276V
+  responses:
+    BadRequest:
+      description: Invalid request parameters or payload
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            missingUuid:
+              summary: Missing uuid header
+              value:
+                requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+                timestamp: 2026-08-10T10:30:05Z
+                errors:
+                - code: 400 BAD_REQUEST
+                  message: "Missing mandatory header parameter : uuid"
+            invalidIdNumber:
+              summary: Invalid ID number
+              value:
+                requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+                timestamp: 2026-08-10T10:30:10Z
+                errors:
+                - code: DRP-001
+                  message: System cannot find any record for the given identifier.
+                  value: 672601276V
+    Unauthorized:
+      description: Authentication required or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+            timestamp: 2026-08-10T10:30:05Z
+            errors:
+            - code: 401 UNAUTHORIZED
+              message: Invalid access token
+    Forbidden:
+      description: User does not have permission to access this resource
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+            timestamp: 2026-08-10T10:30:05Z
+            errors:
+            - code: 403 FORBIDDEN
+              message: Access forbidden for this resource
+    NotFound:
+      description: Requested resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+            timestamp: 2026-08-10T10:30:05Z
+            errors:
+            - code: 404 NOT_FOUND
+              message: The requested resource could not be found
+    InternalServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            requestId: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+            timestamp: 2026-08-10T10:39:00Z
+            errors:
+            - code: DRP-001
+              message: Something Went Wrong
+              value: c717195a-2eea-4ef8-ba82-ab548e6efa1d
+  parameters:
+    X-DIS-CLIENT-ID:
+      name: X-DIS-CLIENT-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        default: cid_d6ddb2c5-9357-43d0-ad6d-6daa67273907
+      example: cid_d6ddb2c5-9357-43d0-ad6d-6daa67273907
+  securitySchemes:
+    DISApiKeyAuth:
+      type: apiKey
+      description: Application client secret
+      name: X-DIS-API-KEY
+      in: header

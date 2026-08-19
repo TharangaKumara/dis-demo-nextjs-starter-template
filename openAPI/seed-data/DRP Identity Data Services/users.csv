@@ -1,0 +1,4 @@
+id,email,active,password,username,createdAt,updatedAt,displayName,userNumericId,organizationId
+user-001,egnadmin@dmt.gov.lk,true,Drp@321#,egnadmin,2026-08-01T09:00:00Z,2026-08-01T09:00:00Z,DRP Org Admin,1001,org-001
+user-002,admin@ssdo.gov.lk,true,Secure@123,ssdo.admin,2026-08-01T09:10:00Z,2026-08-01T09:10:00Z,SSDO Administrator,1002,org-002
+user-003,user@pcrb.gov.lk,true,Citizen@456,pcrb.user,2026-08-01T09:20:00Z,2026-08-01T09:20:00Z,PCRB Integration User,1003,org-003

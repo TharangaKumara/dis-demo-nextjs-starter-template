@@ -1,0 +1,5 @@
+id,name,active,createdAt,updatedAt,agreementId,organizationId
+agr-row-001,NIC Data Share Main Agreement,true,2026-08-02T10:00:00Z,2026-08-02T10:00:00Z,123,org-001
+agr-row-002,NIC Image Access Addendum,true,2026-08-02T10:05:00Z,2026-08-02T10:05:00Z,124,org-001
+agr-row-003,Citizen Verification Agreement,true,2026-08-02T10:10:00Z,2026-08-02T10:10:00Z,223,org-002
+agr-row-004,Provincial Registry Lookup Agreement,true,2026-08-02T10:15:00Z,2026-08-02T10:15:00Z,323,org-003

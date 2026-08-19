@@ -1,0 +1,5 @@
+id,name,active,createdAt,updatedAt,agreementId,subscriptionId
+sub-row-001,Primary NIC Lookup Subscription,true,2026-08-03T11:00:00Z,2026-08-03T11:00:00Z,123,384
+sub-row-002,NIC Media Optional Subscription,true,2026-08-03T11:05:00Z,2026-08-03T11:05:00Z,124,385
+sub-row-003,SSDO Verification Subscription,true,2026-08-03T11:10:00Z,2026-08-03T11:10:00Z,223,484
+sub-row-004,Provincial Identity Access Subscription,true,2026-08-03T11:15:00Z,2026-08-03T11:15:00Z,323,584

@@ -1,0 +1,366 @@
+openapi: 3.0.3
+info:
+  title: Ministry of Health Interoperability API - Birth Registration
+  description: "Conceptual API specification for Ministry of Health digital health\
+    \ interoperability services, scoped to the \"Birth Registration\" use case (per\
+    \ Excel API Catalogue, Info tab). All endpoints are conceptual."
+  contact:
+    x-department: Various
+  version: 1.0.0
+servers:
+- url: https://gateway.stg.devportal.gov.lk/birth-registration/v1.0.0
+security:
+- DISApiKeyAuth: []
+tags:
+- name: Birth Registration
+paths:
+  /v1/births/notifications:
+    post:
+      tags:
+      - Birth Registration
+      summary: RGD Birth Registry API - submitBirthNotification
+      description: "Triggered by the hospital's electronic Medical Record (eMR) system\
+        \ after a successful delivery. This endpoint securely pushes the clinical\
+        \ and demographic details of the birth to the Registrar General's Department\
+        \ (RGD) to initiate the civil registration process. It handles single or multiple\
+        \ births (twins, triplets) in a single transaction, linking the newborns to\
+        \ the parents' SLUDIs."
+      operationId: submitBirthNotification
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BirthNotificationRequest"
+            example:
+              facilityDetails:
+                facilityId: CWH
+                facilityName: Castle Street Hospital for Women
+                wardNumber: W-05
+                practitionerId: MC-9921
+              motherDetails:
+                fullName: Kamani Silva
+                sludi: "199012345678"
+              fatherDetails:
+                fullName: Nimal Perera
+                sludi: "198812345678"
+              numberOfChildren: 1
+              children:
+              - childIndex: 1
+                dateOfBirth: 2026-07-30T08:15:00+05:30
+                sex: Female
+                weight:
+                  kg: 3
+                  g: 250
+        required: true
+      responses:
+        "200":
+          description: Birth notification successfully submitted to Registrar General's
+            Department.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BirthNotificationResponse"
+              example:
+                notificationId: BN-2026-77812
+                status: SUBMITTED_TO_RGD
+                message: Birth notification successfully submitted to Registrar General's
+                  Department.
+                timestamp: 2026-07-30T09:30:00+05:30
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      x-api-metadata:
+        apiAvailable: false
+        dataAvailable: PARTIAL
+        categorization: Potential API
+        availabilityStatus: Pre-defined approved consumers
+        classification: Confidential
+      x-notes: "Data Integrity: The childIndex is crucial for multiple births (e.g.,\
+        \ Twin 1, Twin 2) so that RGD can accurately map the subsequent names and\
+        \ SLUDIs back to the correct clinical records."
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+  /v1/patients/lifecycle/birth-registration:
+    post:
+      tags:
+      - Birth Registration
+      summary: Patient Lifecycle API - syncRegisteredBirth
+      description: "Acts as the lifecycle webhook from the Registrar General's Department\
+        \ (RGD) back to the Ministry of Health and hospital systems. Once the child\
+        \ naming is finalized and the birth is officially registered, this endpoint\
+        \ pushes the registered child details and newly generated SLUDI back to the\
+        \ hospital. The hospital uses this information to update maternity records\
+        \ and generate a Personal Health Number (PHN)."
+      operationId: syncRegisteredBirth
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientLifecycleBirthRegistrationRequest"
+            example:
+              notificationId: BN-2026-77812
+              rgdRegistrationNumber: RGD-B-2026-112233
+              dateOfRegistration: 2026-08-05
+              registeredChildren:
+              - childIndex: 1
+                fullName: Saduni Perera
+                sludi: "202612345678"
+        required: true
+      responses:
+        "200":
+          description: Registered birth details successfully synchronized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientLifecycleBirthRegistrationResponse"
+              example:
+                transactionId: TXN-LC-99512
+                notificationId: BN-2026-77812
+                lifecycleUpdates:
+                  maternityRecordStatus: UPDATED
+                  newbornPhnGenerated: true
+                  mpiUpdateStatus: SUCCESS
+                processedAt: 2026-08-05T10:12:05+05:30
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      x-api-metadata:
+        apiAvailable: false
+        dataAvailable: false
+        categorization: Potential API
+        availabilityStatus: Pre-defined approved consumers
+        classification: Confidential
+      x-notes: "Privacy Firewall Integration: As established in standard interoperability\
+        \ protocols, the hospital uses the returned SLUDI purely to register the citizen\
+        \ in the MPI. The MPI will return a PHN, and the hospital will drop the SLUDI\
+        \ from local clinical storage, strictly enforcing the civic-to-clinical data\
+        \ decoupling."
+    parameters:
+    - $ref: "#/components/parameters/X-DIS-CLIENT-ID"
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ERROR
+        code:
+          type: string
+          example: INVALID_REQUEST
+        message:
+          type: string
+          example: Request validation failed
+        timestamp:
+          type: string
+          format: date-time
+    BirthNotificationRequest:
+      required:
+      - children
+      - facilityDetails
+      - motherDetails
+      - numberOfChildren
+      type: object
+      properties:
+        facilityDetails:
+          type: object
+          properties:
+            facilityId:
+              type: string
+              example: CWH
+            facilityName:
+              type: string
+              example: Castle Street Hospital for Women
+            wardNumber:
+              type: string
+              example: W-05
+            practitionerId:
+              type: string
+              example: MC-9921
+          description: "Identifies the hospital, ward, and attending practitioner."
+        motherDetails:
+          type: object
+          properties:
+            fullName:
+              type: string
+              example: Kamani Silva
+            sludi:
+              type: string
+              example: "199012345678"
+          description: Mother's full name and SLUDI.
+        fatherDetails:
+          type: object
+          properties:
+            fullName:
+              type: string
+              example: Nimal Perera
+            sludi:
+              type: string
+              example: "198812345678"
+          description: Father's full name and SLUDI (optional).
+        numberOfChildren:
+          type: integer
+          description: Total number of live births in this delivery.
+          example: 1
+        children:
+          type: array
+          description: "Clinical details for each child (DOB, Sex, Weight)."
+          items:
+            type: object
+            properties:
+              childIndex:
+                type: integer
+                example: 1
+              dateOfBirth:
+                type: string
+                format: date-time
+                example: 2026-07-30T08:15:00+05:30
+              sex:
+                type: string
+                example: Female
+              weight:
+                type: object
+                properties:
+                  kg:
+                    type: integer
+                    example: 3
+                  g:
+                    type: integer
+                    example: 250
+    BirthNotificationResponse:
+      type: object
+      properties:
+        notificationId:
+          type: string
+          example: BN-2026-77812
+        status:
+          type: string
+          example: SUBMITTED_TO_RGD
+        message:
+          type: string
+          example: Birth notification successfully submitted to Registrar General's
+            Department.
+        timestamp:
+          type: string
+          format: date-time
+    PatientLifecycleBirthRegistrationRequest:
+      required:
+      - dateOfRegistration
+      - notificationId
+      - registeredChildren
+      - rgdRegistrationNumber
+      type: object
+      properties:
+        notificationId:
+          type: string
+          description: The tracking ID generated during the initial hospital submission.
+          example: BN-2026-77812
+        rgdRegistrationNumber:
+          type: string
+          description: Official RGD birth certificate number.
+          example: RGD-B-2026-112233
+        dateOfRegistration:
+          type: string
+          example: 2026-08-05
+        registeredChildren:
+          type: array
+          description: "Array containing the child's index, finalized name, and newly\
+            \ issued SLUDI."
+          items:
+            type: object
+            properties:
+              childIndex:
+                type: integer
+                example: 1
+              fullName:
+                type: string
+                example: Saduni Perera
+              sludi:
+                type: string
+                example: "202612345678"
+    PatientLifecycleBirthRegistrationResponse:
+      type: object
+      properties:
+        transactionId:
+          type: string
+          example: TXN-LC-99512
+        notificationId:
+          type: string
+          example: BN-2026-77812
+        lifecycleUpdates:
+          type: object
+          properties:
+            maternityRecordStatus:
+              type: string
+              example: UPDATED
+            newbornPhnGenerated:
+              type: boolean
+              example: true
+            mpiUpdateStatus:
+              type: string
+              example: SUCCESS
+        processedAt:
+          type: string
+          format: date-time
+  responses:
+    BadRequest:
+      description: Invalid request parameters or payload
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Authentication required or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Forbidden:
+      description: User does not have permission to access this resource
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Requested resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  parameters:
+    X-DIS-CLIENT-ID:
+      name: X-DIS-CLIENT-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        default: cid_d6ddb2c5-9357-43d0-ad6d-6daa67273907
+      example: cid_d6ddb2c5-9357-43d0-ad6d-6daa67273907
+  securitySchemes:
+    DISApiKeyAuth:
+      type: apiKey
+      description: Application client secret
+      name: X-DIS-API-KEY
+      in: header

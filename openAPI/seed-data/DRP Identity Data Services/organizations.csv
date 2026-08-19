@@ -1,0 +1,4 @@
+id,name,active,clientId,createdAt,updatedAt,clientSecret
+org-001,Department of Motor Traffic Integration Unit,true,ORG00760,2026-08-01T08:00:00Z,2026-08-01T08:00:00Z,kK4CcXrYfdeGLw6wjYaMuVW4eINczT
+org-002,Sri Lanka Social Services Data Exchange Office,true,ORG00811,2026-08-01T08:10:00Z,2026-08-01T08:10:00Z,s9KlmP2xQa11Za0Nw8ReYt6HbLmQpX
+org-003,Provincial Citizen Records Board,true,ORG00942,2026-08-01T08:20:00Z,2026-08-01T08:20:00Z,mN4Ta8YpQv1Ls7Cc2XzEr5Bw9UkHtR

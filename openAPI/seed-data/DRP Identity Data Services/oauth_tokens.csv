@@ -1,0 +1,4 @@
+id,userId,revoked,createdAt,expiresIn,tokenType,updatedAt,accessToken,refreshToken,organizationId,refreshExpiresIn,accessTokenExpiresAt,refreshTokenExpiresAt
+tok-seed-001,user-002,false,2026-08-05T12:00:00Z,1800,Bearer,2026-08-05T12:00:00Z,atk_seed_ssdo_valid_001,rtk_seed_ssdo_valid_001,org-002,9000,2026-12-31T23:30:00Z,2027-01-01T02:00:00Z
+tok-seed-002,user-003,false,2026-08-05T12:05:00Z,1800,Bearer,2026-08-05T12:05:00Z,atk_seed_pcrb_valid_001,rtk_seed_pcrb_valid_001,org-003,9000,2026-12-31T23:35:00Z,2027-01-01T02:05:00Z
+tok-seed-003,user-001,false,2026-08-05T12:10:00Z,1800,Bearer,2026-08-05T12:10:00Z,atk_seed_expired_org001,rtk_seed_expired_org001,org-001,9000,2025-01-01T00:00:00Z,2027-01-01T00:00:00Z
